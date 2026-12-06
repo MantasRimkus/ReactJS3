@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import SearchBar from './components/SearchBar';
 import UserCard from './components/UserCard';
+import { filterUsers, getErrorMessage, loadUsers, resultCountText } from './utils/users';
 
 function App() {
   const [users, setUsers] = useState([]);
@@ -12,18 +13,15 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadUsers() {
+    async function load() {
       try {
-        const response = await fetch('/users.json', { signal: controller.signal });
-        // fetch does not throw on HTTP errors (404, 500), so response.ok is checked manually
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
+        // Fetching and data checks live in utils/users.js (covered by unit tests)
+        const data = await loadUsers(fetch, '/users.json', controller.signal);
         setUsers(data);
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError('Nepavyko įkelti naudotojų. Bandykite vėliau.');
+        const message = getErrorMessage(err);
+        if (message) {
+          setError(message);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -32,7 +30,7 @@ function App() {
       }
     }
 
-    loadUsers();
+    load();
 
     // Cancels the request if the component unmounts before it finishes
     return () => controller.abort();
@@ -40,14 +38,8 @@ function App() {
 
   // Filtered list is derived data, so it is calculated, not stored in a separate state.
   // useMemo recalculates it only when users or searchText change.
-  const filteredUsers = useMemo(() => {
-    const query = searchText.trim().toLowerCase();
-    if (query === '') {
-      return users;
-    }
-    // filter() returns the SAME user objects, so React.memo cards keep their props
-    return users.filter((user) => user.name.toLowerCase().includes(query));
-  }, [users, searchText]);
+  // filter() returns the SAME user objects, so React.memo cards keep their props
+  const filteredUsers = useMemo(() => filterUsers(users, searchText), [users, searchText]);
 
   // useCallback keeps the same function between renders,
   // so the memoized SearchBar does not receive a "new" prop every time
@@ -68,7 +60,7 @@ function App() {
           <SearchBar value={searchText} onSearchChange={onSearchChange} />
 
           <p className="result-count">
-            Rodoma: {filteredUsers.length} iš {users.length}
+            {resultCountText(filteredUsers.length, users.length)}
           </p>
 
           {filteredUsers.length === 0 ? (
