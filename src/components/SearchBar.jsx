@@ -1,7 +1,5 @@
 import { memo } from 'react';
 
-// Controlled search input. It does not keep its own state:
-// the value comes from App, and every change goes back through onSearchChange.
 function SearchBar({ value, onSearchChange }) {
   return (
     <div className="search-bar">
@@ -23,5 +21,5 @@ function SearchBar({ value, onSearchChange }) {
   );
 }
 
-// memo + stable onSearchChange (useCallback in App) = SearchBar re-renders only when value changes
+
 export default memo(SearchBar);
