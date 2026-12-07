@@ -106,8 +106,6 @@ Po kiekvieno `git push` ir Pull Request GitHub automatiškai:
 
 Rezultatai: skirtukas **Actions** saugykloje. Kiekvieno paleidimo santraukoje (Summary) rodoma padengimo lentelė, o ataskaitos išsaugomos kaip artefaktai.
 
-### Paskutinio paleidimo įrodymas
 
-![Sėkmingas GitHub Actions paleidimas](docs/ci-success.png)
 
 Visi paleidimai: https://github.com/MantasRimkus/ReactJS3/actions
